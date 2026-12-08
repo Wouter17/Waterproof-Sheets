@@ -26,6 +26,8 @@ Set Bullet Behavior "Waterproof Relaxed Subproofs".
 We say that an integer $a$ divides an integer $b$ if there exists $k \in \mathbb{Z}$ with $b = a \cdot k$.
 ```coq
 Definition divides (a b : Z) := exists k : Z, b = a * k.
+
+Notation "a | b" := (divides a b) (at level 70, no associativity) : Z_scope.
 ```
 <hint title="🔧 Technical details (click to open/close)">
 ```coq
@@ -49,7 +51,7 @@ with $b = a \cdot k$ and $c = b \cdot m$. Which integer $n$ satisfies $c = a \cd
 ```coq
 Lemma divides_transitive :
   ∀ a : Z, ∀ b : Z, ∀ c : Z,
-    divides a b ⇒ divides b c ⇒ divides a c.
+    (a | b) ⇒ (b | c) ⇒ (a | c).
 Proof.
 ```
 <input-area>

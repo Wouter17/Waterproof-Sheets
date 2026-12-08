@@ -1,0 +1,39 @@
+# Exercise sheet: divisibility of integers
+
+In this exercise we practise a basic proof about divisibility in $\mathbb{Z}$.
+Recall that $a \mid b$ means that there exists $k \in \mathbb{Z}$ such that $b = k \cdot a$.
+
+```coq
+Require Import ZArith.
+Require Import Waterproof.Waterproof.
+Require Import Waterproof.Notations.
+Require Import Waterproof.Tactics.
+Require Import Waterproof.Automation.
+Require Import Waterproof.Chains.
+
+Open Scope Z_scope.
+Waterproof Enable Automation Intuition.
+```
+
+## Exercise 1
+
+Prove that $\forall a \in \mathbb{Z}, \forall b \in \mathbb{Z}, \forall c \in \mathbb{Z}, \ (a \mid b \ \wedge\ b \mid c) \Rightarrow a \mid c$.
+
+<hint title="Hint">
+Unfold the definition of divisibility for both assumptions. This gives you
+integers $k$ and $m$ with $b = k \cdot a$ and $c = m \cdot b$. Which integer
+$n$ satisfies $c = n \cdot a$?
+</hint>
+
+<input-area>
+
+```coq
+Lemma divisibility_transitive :
+  forall a b c : Z, (a | b) /\ (b | c) -> (a | c).
+Proof.
+(* Write your proof here. *)
+
+Admitted.
+```
+
+</input-area>

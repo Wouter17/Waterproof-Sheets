@@ -20,6 +20,44 @@ Open Scope Z_scope.
 Set Default Goal Selector "!".
 
 Set Bullet Behavior "Waterproof Relaxed Subproofs".
+
+Require Import Ltac2.Ltac2.
+
+(* Variant of `Take`: `Take an arbitrary x : T.` and `Take an arbitrary x ∈ S.` *)
+Ltac2 Notation "Take" "an" "arbitrary" x(ident) ":" t(lconstr) :=
+  lazy_match! goal with
+  | [ |- forall _ : ?u, _ ] =>
+    if Constr.equal (Constr.type u) constr:(Prop) then
+      Control.throw (Tactic_failure (Some (Message.of_string
+        "`Take an arbitrary ...` cannot be used to prove an implication. Use `Assume that ...` instead.")))
+    else if Constr.equal u t then
+      (intro $x; unfold subset_type in $x)
+    else
+      Control.throw (Tactic_failure (Some (Message.concat
+        (Message.of_string "Expected variable of type ")
+        (Message.concat (Message.of_constr u)
+          (Message.concat (Message.of_string " instead of ") (Message.of_constr t))))))
+  | [ |- _ ] =>
+    Control.throw (Tactic_failure (Some (Message.of_string
+      "`Take an arbitrary ...` can only be used to prove a `for all`-statement.")))
+  end.
+
+Ltac2 Notation "Take" "an" "arbitrary" x(ident) "∈" t(lconstr) :=
+  intro $x;
+  unfold subset_type in $x;
+  lazy_match! goal with
+  | [ |- ?v ∈ ?s -> _ ] =>
+    if Bool.and (Constr.equal v (Control.hyp x)) (Constr.equal s t) then
+      (let w := Fresh.fresh (Fresh.Free.of_goal ()) @_H in intro $w)
+    else
+      Control.throw (Tactic_failure (Some (Message.concat
+        (Message.of_string "The provided set ")
+        (Message.concat (Message.of_constr t)
+          (Message.of_string " does not match the set in the for-all statement.")))))
+  | [ |- _ ] =>
+    Control.throw (Tactic_failure (Some (Message.of_string
+      "Expected an assumption of the form x ∈ S after introducing the variable.")))
+  end.
 ```
 </hint>## Definition
 

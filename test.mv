@@ -1,39 +1,62 @@
 # Exercise sheet: divisibility of integers
 
 In this exercise we practise a basic proof about divisibility in $\mathbb{Z}$.
-Recall that $a \mid b$ means that there exists $k \in \mathbb{Z}$ such that $b = k \cdot a$.
+Recall that $a \mid b$ means that there exists $k \in \mathbb{Z}$ such that $b = a \cdot k$.
 
+Not sure how to start? You can type **Ctrl + space** or **Command + space** to get a list of possible options, or write `Help.` in your proof (remove it from your final proof).<hint title="📦 Import libraries (click to open/close)">
 ```coq
-Require Import ZArith.
+From Stdlib Require Import ZArith.
+
 Require Import Waterproof.Waterproof.
-Require Import Waterproof.Notations.
+Require Import Waterproof.Notations.Common.
+Require Import Waterproof.Notations.Sets.
+Require Import Waterproof.Chains.
 Require Import Waterproof.Tactics.
 Require Import Waterproof.Automation.
-Require Import Waterproof.Chains.
+
+Waterproof Enable Automation RealsAndIntegers.
 
 Open Scope Z_scope.
-Waterproof Enable Automation Intuition.
+Set Default Goal Selector "!".
+
+Set Bullet Behavior "Waterproof Relaxed Subproofs".
 ```
+</hint>## Definition
+
+We say that an integer $a$ divides an integer $b$ if there exists $k \in \mathbb{Z}$ with $b = a \cdot k$.
+```coq
+Definition divides (a b : Z) := exists k : Z, b = a * k.
+```
+<hint title="🔧 Technical details (click to open/close)">
+```coq
+Waterproof Register Expand "divides";
+  for divides;
+  as "Definition divides".
+```
+</hint>
+
+By writing `Expand divides.` you get suggestions on how to use the definition of _divides_ in your proof.
 
 ## Exercise 1
 
-Prove that $\forall a \in \mathbb{Z}, \forall b \in \mathbb{Z}, \forall c \in \mathbb{Z}, \ (a \mid b \ \wedge\ b \mid c) \Rightarrow a \mid c$.
+Prove that $\forall a \in \mathbb{Z}, \forall b \in \mathbb{Z}, \forall c \in \mathbb{Z},\ (a \mid b \wedge b \mid c) \Rightarrow a \mid c$.
 
-<hint title="Hint">
-Unfold the definition of divisibility for both assumptions. This gives you
-integers $k$ and $m$ with $b = k \cdot a$ and $c = m \cdot b$. Which integer
-$n$ satisfies $c = n \cdot a$?
+<hint title="💡 Hint (click to open/close)">
+Unfold the definition of divisibility for both assumptions. This gives you integers $k$ and $m$
+with $b = a \cdot k$ and $c = b \cdot m$. Which integer $n$ satisfies $c = a \cdot n$?
 </hint>
 
-<input-area>
-
 ```coq
-Lemma divisibility_transitive :
-  forall a b c : Z, (a | b) /\ (b | c) -> (a | c).
+Lemma divides_transitive :
+  ∀ a : Z, ∀ b : Z, ∀ c : Z,
+    divides a b ⇒ divides b c ⇒ divides a c.
 Proof.
-(* Write your proof here. *)
-
-Admitted.
 ```
+<input-area>
+```coq
 
+```
 </input-area>
+```coq
+Qed.
+```

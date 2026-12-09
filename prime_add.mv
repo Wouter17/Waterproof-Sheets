@@ -54,6 +54,21 @@ exists c.
 exact H3.
 Qed.
 
+Lemma not_Prime_of_three_mult :
+  forall c n : nat, 3 < n -> n = 3 * c -> ~ Prime n.
+Proof.
+intros c n H1 H2.
+exact (not_Prime_of_mult 3 c n (Nat.lt_succ_diag_r 2) H1 H2).
+Qed.
+
+Lemma divides_intro :
+  forall d n k : nat, n = d * k -> (d | n).
+Proof.
+intros d n k H.
+exists k.
+exact H.
+Qed.
+
 Lemma mod_three_cases :
   forall k : nat,
     (exists c : nat, k = 3 * c)
@@ -68,11 +83,17 @@ destruct H as [H | [H | H]].
 - right. right. exists (k / 3). lia.
 Qed.
 
+#[export] Hint Resolve divides_intro not_Prime_of_divides not_Prime_of_mult
+  not_Prime_of_three_mult mod_three_cases
+  : wp_core wp_integers wp_reals wp_classical.
+
 ```
 </hint>
 
-The lemmas above are available to you. Use them with `By (lemma ...) it holds that ...`:
+The lemmas above are available to you. They are also registered with the automation, so you normally do not need to mention them:
 
+* `divides_intro`: if $n = d \cdot k$, then $d \mid n$.
+* `not_Prime_of_three_mult`: if $3 < n$ and $n = 3 \cdot c$, then $n$ is not prime.
 * `not_Prime_of_mult`: if $1 < d < n$ and $n = d \cdot c$, then $n$ is not prime.
 * `not_Prime_of_divides`: if $1 < d < n$ and $d \mid n$, then $n$ is not prime.
 * `mod_three_cases`: every natural number $k$ can be written as $3c$, $3c + 1$ or $3c + 2$ for some $c \in \mathbb{N}$.

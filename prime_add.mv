@@ -71,16 +71,11 @@ Qed.
 
 Lemma mod_three_cases :
   forall k : nat,
-    (exists c : nat, k = 3 * c)
-    \/ (exists c : nat, k = 3 * c + 1)
-    \/ (exists c : nat, k = 3 * c + 2).
+    exists c : nat, (k = 3 * c) \/ (k = 3 * c + 1) \/ (k = 3 * c + 2).
 Proof.
 intro k.
-assert (k mod 3 = 0 \/ k mod 3 = 1 \/ k mod 3 = 2) as H by lia.
-destruct H as [H | [H | H]].
-- left. exists (k / 3). lia.
-- right. left. exists (k / 3). lia.
-- right. right. exists (k / 3). lia.
+exists (k / 3).
+lia.
 Qed.
 
 #[export] Hint Resolve divides_intro not_Prime_of_divides not_Prime_of_mult
@@ -96,7 +91,7 @@ The lemmas above are available to you. They are also registered with the automat
 * `not_Prime_of_three_mult`: if $3 < n$ and $n = 3 \cdot c$, then $n$ is not prime.
 * `not_Prime_of_mult`: if $1 < d < n$ and $n = d \cdot c$, then $n$ is not prime.
 * `not_Prime_of_divides`: if $1 < d < n$ and $d \mid n$, then $n$ is not prime.
-* `mod_three_cases`: every natural number $k$ can be written as $3c$, $3c + 1$ or $3c + 2$ for some $c \in \mathbb{N}$.
+* `mod_three_cases`: for every natural number $k$ there is a $c \in \mathbb{N}$ such that $k = 3c$, $k = 3c + 1$ or $k = 3c + 2$.
 
 ## Exercise 1
 

@@ -45,6 +45,15 @@ intros d n H1 H2 H3 [_ H4].
 destruct (H4 d H3) as [E | E]; lia.
 Qed.
 
+Lemma not_Prime_of_mult :
+  forall d c n : nat, 1 < d -> d < n -> n = d * c -> ~ Prime n.
+Proof.
+intros d c n H1 H2 H3.
+apply (not_Prime_of_divides d n H1 H2).
+exists c.
+exact H3.
+Qed.
+
 Lemma mod_three_cases :
   forall k : nat,
     (exists c : nat, k = 3 * c)
@@ -59,12 +68,12 @@ destruct H as [H | [H | H]].
 - right. right. exists (k / 3). lia.
 Qed.
 
-#[local] Hint Resolve not_Prime_of_divides mod_three_cases : wp_core.
 ```
 </hint>
 
-The two lemmas above are available to you (and to the automation):
+The lemmas above are available to you. Use them with `By (lemma ...) it holds that ...`:
 
+* `not_Prime_of_mult`: if $1 < d < n$ and $n = d \cdot c$, then $n$ is not prime.
 * `not_Prime_of_divides`: if $1 < d < n$ and $d \mid n$, then $n$ is not prime.
 * `mod_three_cases`: every natural number $k$ can be written as $3c$, $3c + 1$ or $3c + 2$ for some $c \in \mathbb{N}$.
 

@@ -37,49 +37,83 @@ Definition Prime (p : nat) :=
 Waterproof Register Expand "divides";
   for divides;
   as "Definition divides".
-
-Lemma not_Prime_of_divides :
-  forall d n : nat, 1 < d -> d < n -> (d | n) -> ~ Prime n.
+Lemma not_Prime_of_divides_2 {a n : nat} (H3: (a | n)):
+  1 < a -> a < n -> ¬Prime n.
 Proof.
-intros d n H1 H2 H3 [_ H4].
-destruct (H4 d H3) as [E | E]; lia.
+intros H1 H2 [_ H4].
+destruct (H4 a H3) as [E | E]; rewrite E in H1, H2.
+- exact (Nat.lt_irrefl 1 H1).
+- exact (Nat.lt_irrefl n H2). 
 Qed.
 
-Lemma not_Prime_of_mult :
-  forall d c n : nat, 1 < d -> d < n -> n = d * c -> ~ Prime n.
+Lemma not_Prime_of_divides (d n : nat):
+  1 < d -> d < n -> (d | n) -> ¬Prime n.
 Proof.
-intros d c n H1 H2 H3.
-apply (not_Prime_of_divides d n H1 H2).
-exists c.
-exact H3.
+intros H1 H2 H3.
+exact (not_Prime_of_divides_2 H3 H1 H2).
 Qed.
 
-Lemma not_Prime_of_three_mult :
-  forall c n : nat, 3 < n -> n = 3 * c -> ~ Prime n.
-Proof.
-intros c n H1 H2.
-exact (not_Prime_of_mult 3 c n (Nat.lt_succ_diag_r 2) H1 H2).
-Qed.
 
-Lemma divides_intro :
-  forall d n k : nat, n = d * k -> (d | n).
+Lemma divides_intro {d n k : nat}:
+  n = d * k -> (d | n).
 Proof.
-intros d n k H.
+intros H.
 exists k.
 exact H.
 Qed.
 
-Lemma mod_three_cases :
-  forall k : nat,
-    exists c : nat, (k = 3 * c) \/ (k = 3 * c + 1) \/ (k = 3 * c + 2).
+Lemma mod_two_cases (k : nat):
+    ∃c : nat, (k = 2 * c) ∨ (k = 2 * c + 1).
 Proof.
-intro k.
-exists (k / 3).
-lia.
+exists (Nat.div k 2).
+(* pose (Nat.div_mod k 2 ltac:(discriminate)) as H1.
+pose (Nat.mod_upper_bound k 2 ltac:(discriminate)) as H2. *)
+(* ltac1:(lia). *)
+ltac1:( pose proof (Nat.div_mod k 2 ltac:(discriminate)) as H1).
+ltac1:( pose proof (Nat.mod_upper_bound k 2 ltac:(discriminate)) as H2).
+destruct (k mod 2).
+-left. rewrite Nat.add_0_r in H1. exact H1.
+-destruct (n).
+ -right. exact H1.
+ -do 2 (apply le_S_n in H2). inversion H2.
 Qed.
 
-#[export] Hint Resolve divides_intro not_Prime_of_divides not_Prime_of_mult
-  not_Prime_of_three_mult mod_three_cases
+Lemma mod_three_cases (k : nat):
+    ∃c : nat, (k = 3 * c) ∨ (k = 3 * c + 1) ∨ (k = 3 * c + 2).
+Proof.
+exists (k / 3).
+ltac1:(
+  pose proof (Nat.div_mod k 3 ltac:(discriminate)) as H1;
+  pose proof (Nat.mod_upper_bound k 3 ltac:(discriminate)) as H2;
+  lia).
+Qed.
+
+Lemma mod_four_cases (k : nat):
+    ∃c : nat, (k = 4 * c) ∨ (k = 4 * c + 1) ∨ (k = 4 * c + 2) ∨ (k = 4 * c + 3).
+Proof.
+exists (k / 4).
+ltac1:(
+  pose proof (Nat.div_mod k 4 ltac:(discriminate)) as H1;
+  pose proof (Nat.mod_upper_bound k 4 ltac:(discriminate)) as H2;
+  lia).
+Qed.
+
+(* Split a hypothesis A \/ B \/ C \/ ... into one goal per disjunct. *)
+Ltac split_cases_on H :=
+  match type of H with
+  | _ \/ _ => destruct H as [H | H]; [ | split_cases_on H ]
+  | _ => idtac
+  end.
+ 
+Ltac split_cases :=
+  match goal with
+  | H : _ \/ _ |- _ => split_cases_on H
+  end.
+ 
+Ltac2 Notation "Split" "into" "cases" := ltac1:(split_cases).
+Ltac2 Notation "_internal_" "Split" "into" "cases" := ltac1:(split_cases).
+
+#[export] Hint Resolve divides_intro not_Prime_of_divides not_Prime_of_divides_2 mod_three_cases
   : wp_core wp_integers wp_reals wp_classical.
 
 ```
